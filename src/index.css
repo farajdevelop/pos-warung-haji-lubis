@@ -941,6 +941,8 @@ code {
 
 .pos-search-input {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   border: none;
   background: transparent;
   outline: none;
@@ -3240,6 +3242,36 @@ html, body {
     margin: 12px;
     max-height: 90vh;
     overflow-y: auto;
+  }
+
+  .welcome-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .welcome-title {
+    font-size: 18px;
+  }
+
+  .welcome-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .welcome-actions .btn {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+
+  .pos-search-input-box {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .btn-barcode-scan {
+    flex-shrink: 0;
   }
 
   .module-actions-wrap > * {

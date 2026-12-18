@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Package,
   Plus,
@@ -9,7 +9,9 @@ import {
   X,
   Filter,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  ScanBarcode,
+  CameraOff
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { formatIDR, getStockStatus } from '../utils/formatters';
@@ -26,6 +28,71 @@ export default function ProductModule() {
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deleteConfirmTarget, setDeleteConfirmTarget] = useState(null);
+
+  // Barcode Camera Scanner State untuk input produk baru
+  const [isProductScannerOpen, setIsProductScannerOpen] = useState(false);
+  const [scannerError, setScannerError] = useState(null);
+  const productVideoRef = useRef(null);
+
+  useEffect(() => {
+    if (!isProductScannerOpen) return undefined;
+    let stream = null;
+    let scanTimer = null;
+    let cancelled = false;
+
+    const startScan = async () => {
+      try {
+        setScannerError(null);
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error('Kamera tidak didukung di peramban ini.');
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        if (productVideoRef.current) {
+          productVideoRef.current.srcObject = stream;
+          await productVideoRef.current.play().catch(() => {});
+        }
+        if ('BarcodeDetector' in window) {
+          const detector = new window.BarcodeDetector({
+            formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'],
+          });
+          scanTimer = setInterval(async () => {
+            if (productVideoRef.current?.readyState === 4) {
+              try {
+                const res = await detector.detect(productVideoRef.current);
+                if (res.length > 0 && res[0].rawValue) {
+                  const scanned = res[0].rawValue.trim();
+                  setFormData((prev) => ({
+                    ...prev,
+                    barcode: scanned,
+                    code: prev.code || `PRD-${String(products.length + 1).padStart(3, '0')}`,
+                  }));
+                  setIsProductScannerOpen(false);
+                }
+              } catch {
+                // ignore frame decode error
+              }
+            }
+          }, 300);
+        }
+      } catch {
+        setScannerError('Kamera tidak aktif / izin ditolak. Silakan ketik barcode secara manual.');
+      }
+    };
+
+    startScan();
+    return () => {
+      cancelled = true;
+      if (scanTimer) clearInterval(scanTimer);
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+    };
+  }, [isProductScannerOpen, products.length]);
 
   // Form Fields State
   const [formData, setFormData] = useState({
@@ -345,13 +412,25 @@ export default function ProductModule() {
 
                 <div className="form-group flex-1">
                   <label className="form-label">Nomor Barcode (Opsional)</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={formData.barcode}
-                    onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
-                    placeholder="Contoh: 899123456789"
-                  />
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <input
+                      type="text"
+                      className="form-input"
+                      style={{ flex: 1, minWidth: 0 }}
+                      value={formData.barcode}
+                      onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
+                      placeholder="Contoh: 899123456789"
+                    />
+                    <button
+                      type="button"
+                      className="btn-barcode-scan"
+                      onClick={() => setIsProductScannerOpen(true)}
+                      title="Scan Barcode dengan Kamera"
+                    >
+                      <ScanBarcode size={16} />
+                      <span>Scan</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -493,6 +572,60 @@ export default function ProductModule() {
                 onClick={handleConfirmDelete}
               >
                 Ya, Hapus Produk
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Modal Scan Barcode untuk Tambah/Edit Produk */}
+      {isProductScannerOpen && (
+        <div className="modal-backdrop">
+          <div className="modal-content modal-sm">
+            <div className="modal-header">
+              <h3 className="modal-title">Scan Barcode Produk</h3>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setIsProductScannerOpen(false)}
+              >
+                &times;
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="camera-viewfinder-box">
+                <div className="camera-video-container">
+                  <video
+                    ref={productVideoRef}
+                    playsInline
+                    muted
+                    autoPlay
+                    className={`scanner-live-video ${scannerError ? 'hidden' : ''}`}
+                  />
+                  {scannerError && (
+                    <div className="camera-state-overlay error">
+                      <CameraOff size={28} className="mb-2" />
+                      <span>{scannerError}</span>
+                    </div>
+                  )}
+                  <div className="scanner-reticle-box">
+                    <div className="reticle-corner top-left"></div>
+                    <div className="reticle-corner top-right"></div>
+                    <div className="reticle-corner bottom-left"></div>
+                    <div className="reticle-corner bottom-right"></div>
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-muted">
+                Arahkan kamera ke barcode kemasan. Kode akan otomatis masuk ke form produk.
+              </p>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn btn-secondary btn-block"
+                onClick={() => setIsProductScannerOpen(false)}
+              >
+                Tutup Kamera
               </button>
             </div>
           </div>
