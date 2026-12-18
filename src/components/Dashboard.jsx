@@ -27,9 +27,14 @@ export default function Dashboard() {
     return transactions.filter(t => t.status !== 'Dibatalkan');
   }, [transactions]);
 
-  // Today's completed transactions (2026-10-16)
+  // Today's completed transactions (tanggal hari ini)
   const todayTransactions = useMemo(() => {
-    return activeTransactions.filter(t => t.time.startsWith('2026-10-16'));
+    const todayKey = new Date().toLocaleDateString('en-CA');
+    return activeTransactions.filter((t) => {
+      if (!t.time) return false;
+      const trxDay = new Date(t.time).toLocaleDateString('en-CA');
+      return trxDay === todayKey;
+    });
   }, [activeTransactions]);
 
   // Compute stats from today's transactions
@@ -108,7 +113,7 @@ export default function Dashboard() {
         <div className="welcome-content">
           <div className="welcome-tag">
             <Sparkles size={14} />
-            <span>Dashboard Eksekutif & Analitik — Fase 4</span>
+            <span>Dashboard Eksekutif &amp; Analitik</span>
           </div>
           <h2 className="welcome-title">
             Selamat Datang di {DEMO_INFO.storeName}
@@ -135,14 +140,6 @@ export default function Dashboard() {
           </button>
         </div>
       </section>
-
-      {/* Demo Warning Banner */}
-      <div className="demo-alert-banner">
-        <AlertTriangle size={16} className="alert-icon" />
-        <div className="alert-text">
-          <strong>Perhatian (Data Simulasi):</strong> Seluruh angka penjualan, estimasi laba kotor, dan riwayat transaksi di bawah ini berasal dari dataset simulasi front-end. Seluruh mutasi tersinkronisasi di memori lokal sesi ini.
-        </div>
-      </div>
 
       {/* KPI Summary Cards */}
       <section className="kpi-grid">
@@ -281,7 +278,7 @@ export default function Dashboard() {
                 <span>Hari Ini (Dinamis dari POS)</span>
               </div>
             )}
-            <span className="legend-note">* Laba kotor dihitung dari estimasi selisih harga jual dan harga modal dummy</span>
+            <span className="legend-note">* Laba kotor dihitung dari selisih harga jual dan harga modal produk</span>
           </div>
         </div>
 

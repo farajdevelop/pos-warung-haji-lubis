@@ -1,543 +1,522 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+} from 'react';
+import { DEMO_WHATSAPP_CONFIG } from '../data/dummyData';
 import {
-  INITIAL_PRODUCTS,
-  INITIAL_TRANSACTIONS,
-  INITIAL_STOCK_MUTATIONS,
-  DEMO_USERS,
-  DEMO_WHATSAPP_CONFIG,
-  INITIAL_WHATSAPP_LOGS,
-  INITIAL_AUDIT_LOGS
-} from '../data/dummyData';
+  apiRequest,
+  getStoredToken,
+  setStoredToken,
+  mapUserFromApi,
+  mapProductFromApi,
+  mapTransactionFromApi,
+  mapMutationFromApi,
+  mapWaConfigFromApi,
+  mapWaLogFromApi,
+  mapAuditLogFromApi,
+} from '../services/api';
 
 const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
-  const [transactions, setTransactions] = useState(INITIAL_TRANSACTIONS);
-  const [stockMutations, setStockMutations] = useState(INITIAL_STOCK_MUTATIONS);
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [stockMutations, setStockMutations] = useState([]);
   const [currentRole, setCurrentRole] = useState('Pemilik/Admin');
   const [activeMenu, setActiveMenu] = useState('dashboard');
   const [toast, setToast] = useState(null);
 
-  // State Pengguna & Hak Akses (Fase 6)
-  const [users, setUsers] = useState(DEMO_USERS);
-  const [currentUser, setCurrentUser] = useState(DEMO_USERS[0]); // Mulai sebagai Haji Lubis, bisa logout
-  const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS);
+  const [users, setUsers] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
+  const [auditLogs, setAuditLogs] = useState([]);
 
-  // State Simulasi WhatsApp Gateway (Fase 5)
   const [waConfig, setWaConfig] = useState(DEMO_WHATSAPP_CONFIG);
-  const [waLogs, setWaLogs] = useState(INITIAL_WHATSAPP_LOGS);
+  const [waLogs, setWaLogs] = useState([]);
 
-  // Helper untuk menampilkan notifikasi toast
-  const showToast = (message, type = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     const id = Date.now();
     setToast({ id, message, type });
     setTimeout(() => {
-      setToast(prev => (prev?.id === id ? null : prev));
+      setToast((prev) => (prev?.id === id ? null : prev));
     }, 3500);
-  };
+  }, []);
 
-  const closeToast = () => setToast(null);
+  const closeToast = useCallback(() => setToast(null), []);
 
-  // Helper Audit Log Pengguna (Fase 6)
-  const addAuditLog = ({ action, details, badgeClass = 'badge-primary' }) => {
-    const actorName = currentUser?.name || 'Sistem POS';
-    const actorRole = currentUser?.role || currentRole;
-    const newLog = {
-      id: `AUD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      time: new Date().toISOString(),
-      actor: actorName,
-      role: actorRole,
-      action,
-      details,
-      badgeClass
-    };
-    setAuditLogs(prev => [newLog, ...prev]);
-    return newLog;
-  };
+  const resolveCategoryId = useCallback(
+    (categoryName) => {
+      const found = categories.find((c) => c.category_name === categoryName);
+      return found ? found.id : 1;
+    },
+    [categories]
+  );
 
-  // Aksi Otentikasi & Akun Pengguna (Fase 6)
-  const login = (userObj) => {
-    setCurrentUser(userObj);
-    setCurrentRole(userObj.role);
-    const newLog = {
-      id: `AUD-${Date.now()}`,
-      time: new Date().toISOString(),
-      actor: userObj.name,
-      role: userObj.role,
-      action: 'Login ke Sistem',
-      details: `${userObj.name} berhasil masuk sebagai ${userObj.role} (Simulasi Front-End)`,
-      badgeClass: 'badge-primary'
-    };
-    setAuditLogs(prev => [newLog, ...prev]);
-    showToast(`Selamat datang, ${userObj.name}! Anda masuk sebagai ${userObj.role}.`, 'success');
-  };
+  // Memuat seluruh data operasional dari backend sesuai role user
+  const syncAllData = useCallback(async (role) => {
+    const [catRes, prodRes, trxRes] = await Promise.all([
+      apiRequest('/categories'),
+      apiRequest('/products?limit=100'),
+      apiRequest('/transactions?limit=100'),
+    ]);
 
-  const logout = () => {
-    const actorName = currentUser?.name || 'Pengguna';
-    const actorRole = currentUser?.role || currentRole;
-    const newLog = {
-      id: `AUD-${Date.now()}`,
-      time: new Date().toISOString(),
-      actor: actorName,
-      role: actorRole,
-      action: 'Logout dari Sistem',
-      details: `${actorName} telah keluar dari sesi kerja POS`,
-      badgeClass: 'badge-warning'
-    };
-    setAuditLogs(prev => [newLog, ...prev]);
-    setCurrentUser(null);
-    showToast('Anda telah keluar dari sistem POS.', 'info');
-  };
+    setCategories(catRes.data || []);
+    setProducts((prodRes.data || []).map(mapProductFromApi));
+    setTransactions((trxRes.data || []).map(mapTransactionFromApi));
 
-  const addUser = (userData) => {
-    const id = `USR-${String(users.length + 1).padStart(3, '0')}`;
-    const newUser = {
-      ...userData,
-      id,
-      status: 'Aktif',
-      lastLogin: '-'
-    };
-    setUsers(prev => [...prev, newUser]);
-    addAuditLog({
-      action: 'Tambah Akun Pengguna',
-      details: `Menambahkan akun baru "${newUser.name}" dengan peran ${newUser.role}`,
-      badgeClass: 'badge-success'
-    });
-    showToast(`Akun pengguna "${newUser.name}" berhasil dibuat!`, 'success');
-    return newUser;
-  };
+    if (role === 'Pemilik/Admin') {
+      const [mutRes, waCfgRes, waLogRes, usrRes, audRes] = await Promise.all([
+        apiRequest('/stock/mutations?limit=100'),
+        apiRequest('/whatsapp/config'),
+        apiRequest('/whatsapp/logs?limit=100'),
+        apiRequest('/users'),
+        apiRequest('/audit-logs?limit=100'),
+      ]);
 
-  const changePassword = ({ currentPassword, newPassword }) => {
-    addAuditLog({
-      action: 'Ubah Kata Sandi',
-      details: `${currentUser?.name} berhasil memperbarui kata sandi akun (simulasi)`,
-      badgeClass: 'badge-info'
-    });
-    showToast('Kata sandi berhasil diperbarui (Simulasi Lokal)!', 'success');
-    return true;
-  };
-
-  // Aksi CRUD Produk
-  const addProduct = (productData) => {
-    const id = `PRD-${String(products.length + 1).padStart(3, '0')}`;
-    const newProduct = {
-      ...productData,
-      id,
-      costPrice: Math.round(Number(productData.costPrice) || 0),
-      sellingPrice: Math.round(Number(productData.sellingPrice) || 0),
-      stock: Math.round(Number(productData.stock) || 0),
-      minStock: Math.round(Number(productData.minStock) || 5)
-    };
-
-    setProducts(prev => [newProduct, ...prev]);
-
-    // Catat mutasi stok awal jika ada stok
-    if (newProduct.stock > 0) {
-      const mutation = {
-        id: `MUT-${Date.now()}`,
-        time: new Date().toISOString(),
-        productId: id,
-        productName: newProduct.name,
-        type: 'Stok Awal',
-        qty: newProduct.stock,
-        finalStock: newProduct.stock,
-        actor: currentRole === 'Pemilik/Admin' ? 'Haji Lubis (Pemilik)' : 'Siti Rahma (Kasir)',
-        notes: 'Pendaftaran produk baru di sistem'
-      };
-      setStockMutations(prev => [mutation, ...prev]);
+      setStockMutations((mutRes.data || []).map(mapMutationFromApi));
+      if (waCfgRes.data) setWaConfig(mapWaConfigFromApi(waCfgRes.data));
+      setWaLogs((waLogRes.data || []).map(mapWaLogFromApi));
+      setUsers((usrRes.data || []).map(mapUserFromApi));
+      setAuditLogs((audRes.data || []).map(mapAuditLogFromApi));
+    } else {
+      setStockMutations([]);
+      setWaLogs([]);
+      setUsers([]);
+      setAuditLogs([]);
     }
+  }, []);
 
-    showToast(`Produk "${newProduct.name}" berhasil ditambahkan!`, 'success');
-    return newProduct;
-  };
+  // Restore session saat refresh browser jika token tersimpan
+  useEffect(() => {
+    let isMounted = true;
 
-  const updateProduct = (id, updatedFields) => {
-    let oldProduct = null;
-    let newUpdated = null;
-
-    setProducts(prev => prev.map(p => {
-      if (p.id === id) {
-        oldProduct = p;
-        newUpdated = {
-          ...p,
-          ...updatedFields,
-          costPrice: Math.round(Number(updatedFields.costPrice ?? p.costPrice) || 0),
-          sellingPrice: Math.round(Number(updatedFields.sellingPrice ?? p.sellingPrice) || 0),
-          stock: Math.round(Number(updatedFields.stock ?? p.stock) || 0),
-          minStock: Math.round(Number(updatedFields.minStock ?? p.minStock) || 5)
-        };
-        return newUpdated;
+    const restoreSession = async () => {
+      const token = getStoredToken();
+      if (!token) {
+        if (isMounted) setIsAuthChecking(false);
+        return;
       }
-      return p;
-    }));
 
-    showToast(`Produk "${newUpdated?.name || id}" berhasil diperbarui!`, 'success');
-    return newUpdated;
+      try {
+        const meRes = await apiRequest('/auth/me');
+        const user = mapUserFromApi(meRes.data);
+        if (!isMounted) return;
+        setCurrentUser(user);
+        setCurrentRole(user.role);
+        await syncAllData(user.role);
+      } catch (_err) {
+        setStoredToken(null);
+        if (isMounted) setCurrentUser(null);
+      } finally {
+        if (isMounted) setIsAuthChecking(false);
+      }
+    };
+
+    restoreSession();
+    return () => {
+      isMounted = false;
+    };
+  }, [syncAllData]);
+
+  // Otentikasi & Akun Pengguna
+  const login = async ({ username, password }) => {
+    const res = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+
+    setStoredToken(res.data.token);
+    const user = mapUserFromApi(res.data.user);
+    setCurrentUser(user);
+    setCurrentRole(user.role);
+    setActiveMenu('dashboard');
+
+    await syncAllData(user.role);
+    showToast(`Selamat datang, ${user.name}! Anda masuk sebagai ${user.role}.`, 'success');
+    return user;
   };
 
-  const deleteProduct = (id) => {
-    const target = products.find(p => p.id === id);
-    if (!target) return;
-
-    setProducts(prev => prev.filter(p => p.id !== id));
-    showToast(`Produk "${target.name}" telah dihapus dari katalog!`, 'warning');
-  };
-
-  // Aksi Manajemen Stok
-  const addStockInbound = ({ productId, qty, notes, source }) => {
-    const numericQty = Math.round(Number(qty));
-    if (numericQty <= 0) {
-      showToast('Jumlah barang masuk harus lebih dari 0', 'danger');
-      return false;
+  const logout = async () => {
+    try {
+      if (getStoredToken()) {
+        await apiRequest('/auth/logout', { method: 'POST' });
+      }
+    } catch (_err) {
+      // Abaikan error network saat logout agar sesi lokal tetap bersih
+    } finally {
+      setStoredToken(null);
+      setCurrentUser(null);
+      setProducts([]);
+      setTransactions([]);
+      setStockMutations([]);
+      setUsers([]);
+      setAuditLogs([]);
+      setWaLogs([]);
+      showToast('Anda telah keluar dari sistem POS.', 'info');
     }
+  };
 
-    let updatedProduct = null;
-    setProducts(prev => prev.map(p => {
-      if (p.id === productId) {
-        const finalStock = p.stock + numericQty;
-        updatedProduct = { ...p, stock: finalStock };
-        return updatedProduct;
+  const addUser = async (userData) => {
+    try {
+      const res = await apiRequest('/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          full_name: userData.name,
+          username: userData.username,
+          password: userData.password || 'kasir123',
+          user_role: userData.role,
+          email: userData.email,
+          phone: userData.phone,
+        }),
+      });
+      const newUser = mapUserFromApi(res.data);
+      setUsers((prev) => [...prev, newUser]);
+      await syncAllData(currentRole);
+      showToast(`Akun pengguna "${newUser.name}" berhasil dibuat!`, 'success');
+      return newUser;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return null;
+    }
+  };
+
+  const changePassword = async ({ currentPassword, newPassword }) => {
+    try {
+      await apiRequest('/auth/password', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+        }),
+      });
+      if (currentRole === 'Pemilik/Admin') {
+        const audRes = await apiRequest('/audit-logs?limit=100');
+        setAuditLogs((audRes.data || []).map(mapAuditLogFromApi));
       }
-      return p;
-    }));
-
-    if (updatedProduct) {
-      const mutation = {
-        id: `MUT-${Date.now()}`,
-        time: new Date().toISOString(),
-        productId,
-        productName: updatedProduct.name,
-        type: 'Barang Masuk',
-        qty: numericQty,
-        finalStock: updatedProduct.stock,
-        actor: currentRole === 'Pemilik/Admin' ? 'Haji Lubis (Pemilik)' : 'Siti Rahma (Kasir)',
-        notes: notes ? `${notes} (${source || 'Kulakan'})` : `Barang Masuk dari ${source || 'Kulakan'}`
-      };
-      setStockMutations(prev => [mutation, ...prev]);
-      showToast(`Stok ${updatedProduct.name} bertambah +${numericQty} ${updatedProduct.unit}!`, 'success');
-
-      // Simulasi Notifikasi WhatsApp untuk Barang Masuk (Fase 5)
-      if (waConfig.notifyStockInbound) {
-        sendSimulatedWaMessage({
-          recipientName: waConfig.ownerName || 'Haji Lubis (Pemilik)',
-          recipientPhone: waConfig.activeNumber,
-          type: 'Barang Masuk',
-          summary: `Restok: ${updatedProduct.name} (+${numericQty} ${updatedProduct.unit})`,
-          content: `*WARUNG KLONTONG HAJI LUBIS*\n📦 *NOTIFIKASI BARANG MASUK*\n----------------------------------------\nProduk   : ${updatedProduct.name}\nJumlah   : +${numericQty} ${updatedProduct.unit}\nStok Baru: ${updatedProduct.stock} ${updatedProduct.unit}\nSumber   : ${source || 'Kulakan'}\nPencatat : ${currentRole === 'Pemilik/Admin' ? 'Haji Lubis (Pemilik)' : 'Siti Rahma (Kasir)'}\n----------------------------------------\n_Notifikasi otomatis simulasi POS Haji Lubis_`
-        });
-      }
-
+      showToast('Kata sandi berhasil diperbarui!', 'success');
       return true;
-    }
-
-    return false;
-  };
-
-  const adjustStockPhysical = ({ productId, finalStock, reason }) => {
-    const numericFinal = Math.round(Number(finalStock));
-    if (numericFinal < 0) {
-      showToast('Stok tidak boleh bernilai negatif', 'danger');
+    } catch (err) {
+      showToast(err.message, 'danger');
       return false;
     }
+  };
 
-    let targetProduct = products.find(p => p.id === productId);
-    if (!targetProduct) return false;
-
-    const diff = numericFinal - targetProduct.stock;
-    if (diff === 0) {
-      showToast('Nilai stok fisik sama dengan stok saat ini', 'warning');
+  const resetUserPassword = async (userId, newPassword) => {
+    try {
+      await apiRequest(`/users/${encodeURIComponent(userId)}/password`, {
+        method: 'PATCH',
+        body: JSON.stringify({ new_password: newPassword }),
+      });
+      await syncAllData(currentRole);
+      showToast('Kata sandi pengguna berhasil diperbarui!', 'success');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'danger');
       return false;
     }
-
-    setProducts(prev => prev.map(p => {
-      if (p.id === productId) {
-        return { ...p, stock: numericFinal };
-      }
-      return p;
-    }));
-
-    const mutation = {
-      id: `MUT-${Date.now()}`,
-      time: new Date().toISOString(),
-      productId,
-      productName: targetProduct.name,
-      type: 'Penyesuaian Fisik',
-      qty: diff,
-      finalStock: numericFinal,
-      actor: currentRole === 'Pemilik/Admin' ? 'Haji Lubis (Pemilik)' : 'Siti Rahma (Kasir)',
-      notes: reason || 'Penyesuaian stok fisik (Stock Opname)'
-    };
-    setStockMutations(prev => [mutation, ...prev]);
-    showToast(`Stok ${targetProduct.name} disesuaikan menjadi ${numericFinal} ${targetProduct.unit}`, 'success');
-    return true;
   };
 
-    // Aksi Pengaturan dan Pengiriman Simulasi WhatsApp (Fase 5)
-  const updateWaConfig = (newConfig) => {
-    setWaConfig(prev => ({ ...prev, ...newConfig }));
-    showToast('Pengaturan simulasi WhatsApp berhasil diperbarui!', 'success');
+  const toggleUserStatus = async (userId, accountStatus) => {
+    try {
+      await apiRequest(`/users/${encodeURIComponent(userId)}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ account_status: accountStatus }),
+      });
+      await syncAllData(currentRole);
+      showToast(`Status pengguna diubah menjadi ${accountStatus}`, 'success');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return false;
+    }
   };
 
-  const sendSimulatedWaMessage = ({
+  // CRUD Produk
+  const addProduct = async (productData) => {
+    try {
+      const res = await apiRequest('/products', {
+        method: 'POST',
+        body: JSON.stringify({
+          code: productData.code,
+          barcode: productData.barcode || null,
+          product_name: productData.name,
+          category_id: resolveCategoryId(productData.category),
+          cost_price: Math.round(Number(productData.costPrice) || 0),
+          selling_price: Math.round(Number(productData.sellingPrice) || 0),
+          stock: Math.round(Number(productData.stock) || 0),
+          min_stock: Math.round(Number(productData.minStock) || 5),
+          unit: productData.unit || 'pcs',
+        }),
+      });
+      const newProduct = mapProductFromApi(res.data);
+      await syncAllData(currentRole);
+      showToast(`Produk "${newProduct.name}" berhasil ditambahkan!`, 'success');
+      return newProduct;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return null;
+    }
+  };
+
+  const updateProduct = async (id, updatedFields) => {
+    try {
+      const res = await apiRequest(`/products/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          code: updatedFields.code,
+          barcode: updatedFields.barcode || null,
+          product_name: updatedFields.name,
+          category_id: resolveCategoryId(updatedFields.category),
+          cost_price: Math.round(Number(updatedFields.costPrice) || 0),
+          selling_price: Math.round(Number(updatedFields.sellingPrice) || 0),
+          min_stock: Math.round(Number(updatedFields.minStock) || 5),
+          unit: updatedFields.unit || 'pcs',
+        }),
+      });
+      const updated = mapProductFromApi(res.data);
+      await syncAllData(currentRole);
+      showToast(`Produk "${updated.name}" berhasil diperbarui!`, 'success');
+      return updated;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return null;
+    }
+  };
+
+  const deleteProduct = async (id) => {
+    try {
+      const target = products.find((p) => p.id === id);
+      await apiRequest(`/products/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      await syncAllData(currentRole);
+      showToast(`Produk "${target?.name || id}" berhasil dihapus/dinonaktifkan!`, 'warning');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return false;
+    }
+  };
+
+  // Manajemen Stok
+  const addStockInbound = async ({ productId, qty, notes, source }) => {
+    try {
+      const res = await apiRequest('/stock/inbound', {
+        method: 'POST',
+        body: JSON.stringify({
+          product_id: productId,
+          qty: Math.round(Number(qty)),
+          source: source || 'Kulakan',
+          notes: notes || '',
+        }),
+      });
+      await syncAllData(currentRole);
+      showToast(`Stok ${res.data.product_name} bertambah +${res.data.qty_added}!`, 'success');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return false;
+    }
+  };
+
+  const adjustStockPhysical = async ({ productId, finalStock, reason }) => {
+    try {
+      const res = await apiRequest('/stock/opname', {
+        method: 'POST',
+        body: JSON.stringify({
+          product_id: productId,
+          final_stock: Math.round(Number(finalStock)),
+          reason: reason || 'Penyesuaian stok fisik (Stock Opname)',
+        }),
+      });
+      await syncAllData(currentRole);
+      showToast(`Stok ${res.data.product_name} disesuaikan menjadi ${res.data.final_stock}`, 'success');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return false;
+    }
+  };
+
+  // Simulasi WhatsApp
+  const updateWaConfig = async (newConfig) => {
+    try {
+      const merged = { ...waConfig, ...newConfig };
+      const res = await apiRequest('/whatsapp/config', {
+        method: 'PUT',
+        body: JSON.stringify({
+          active_number: merged.activeNumber,
+          owner_name: merged.ownerName,
+          gateway_status: merged.gatewayStatus || 'Terhubung (Simulasi Lokal)',
+          notify_owner_on_sale: merged.notifyOwnerOnSale,
+          notify_daily_summary: merged.notifyDailySummary,
+          notify_low_stock: merged.notifyLowStock,
+          notify_stock_inbound: merged.notifyStockInbound,
+          send_customer_receipt: merged.sendCustomerReceipt,
+        }),
+      });
+      setWaConfig(mapWaConfigFromApi(res.data));
+      showToast('Pengaturan simulasi WhatsApp berhasil disimpan ke database!', 'success');
+      return true;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return false;
+    }
+  };
+
+  const sendSimulatedWaMessage = async ({
     recipientName,
     recipientPhone,
     type = 'Pemberitahuan',
     summary,
     content,
-    status = 'Terkirim'
   }) => {
-    const newMsg = {
-      id: `WA-MSG-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      time: new Date().toISOString(),
-      type,
-      recipientName: recipientName || waConfig.ownerName || 'Haji Lubis (Pemilik)',
-      recipientPhone: recipientPhone || waConfig.activeNumber,
-      status,
-      summary: summary || `Notifikasi ${type}`,
-      content
-    };
-    setWaLogs(prev => [newMsg, ...prev]);
-    return newMsg;
+    if (currentRole !== 'Pemilik/Admin') {
+      return null;
+    }
+    try {
+      const res = await apiRequest('/whatsapp/logs', {
+        method: 'POST',
+        body: JSON.stringify({
+          msg_type: type,
+          recipient_name: recipientName || waConfig.ownerName || 'Haji Lubis (Pemilik)',
+          recipient_phone: recipientPhone || waConfig.activeNumber || '0812-9876-5432',
+          summary: summary || `Notifikasi ${type}`,
+          content: content || summary || 'Pesan simulasi POS',
+        }),
+      });
+      const waLogRes = await apiRequest('/whatsapp/logs?limit=100');
+      setWaLogs((waLogRes.data || []).map(mapWaLogFromApi));
+      return res.data;
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return null;
+    }
   };
 
-  const clearWaLogs = () => {
-    setWaLogs([]);
-    showToast('Riwayat pesan simulasi WhatsApp telah dibersihkan', 'warning');
+  const clearWaLogs = async () => {
+    try {
+      await apiRequest('/whatsapp/logs', { method: 'DELETE' });
+      setWaLogs([]);
+      showToast('Riwayat pesan simulasi WhatsApp telah dibersihkan', 'warning');
+    } catch (err) {
+      showToast(err.message, 'danger');
+    }
   };
 
-  // Aksi Transaksi Kasir (POS)
-  const completeTransaction = ({ items, total, cash, change, customer, paymentMethod = 'Tunai' }) => {
+  // Transaksi Kasir (POS)
+  const completeTransaction = async ({ items, cash, customer, paymentMethod = 'Tunai' }) => {
     if (!items || items.length === 0) {
       return { success: false, error: 'Keranjang belanja masih kosong' };
     }
 
-    const numericTotal = Math.round(Number(total));
-    const numericCash = Math.round(Number(cash));
-
-    if (numericCash < numericTotal) {
-      return { success: false, error: 'Uang pembayaran kurang dari total belanja' };
-    }
-
-    // Periksa ketersediaan stok
-    for (const item of items) {
-      const prod = products.find(p => p.id === item.id);
-      if (!prod) {
-        return { success: false, error: `Produk "${item.name}" tidak ditemukan` };
-      }
-      if (prod.stock < item.qty) {
-        return {
-          success: false,
-          error: `Stok "${prod.name}" tidak mencukupi (sisa: ${prod.stock}, diminta: ${item.qty})`
-        };
-      }
-    }
-
-    const now = new Date();
-    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
-    const trxId = `TRX-${dateStr}-${String(transactions.length + 1).padStart(3, '0')}`;
-    const cashierName = currentRole === 'Pemilik/Admin' ? 'Haji Lubis (Pemilik)' : 'Siti Rahma (Kasir)';
-
-    const newTransaction = {
-      id: trxId,
-      time: now.toISOString(),
-      customer: customer || 'Pelanggan Umum',
-      cashier: cashierName,
-      items: items.map(i => ({
-        id: i.id,
-        name: i.name,
-        qty: i.qty,
-        costPrice: i.costPrice,
-        price: i.sellingPrice,
-        subtotal: i.qty * i.sellingPrice,
-        unit: i.unit
-      })),
-      total: numericTotal,
-      cash: numericCash,
-      change: Math.max(0, numericCash - numericTotal),
-      paymentMethod,
-      status: 'Selesai'
-    };
-
-    // Kurangi stok produk secara simultan & periksa peringatan stok menipis
-    const newMutations = [];
-    const lowStockAlerts = [];
-
-    setProducts(prevProducts => {
-      return prevProducts.map(prod => {
-        const cartItem = items.find(i => i.id === prod.id);
-        if (cartItem) {
-          const newStock = Math.max(0, prod.stock - cartItem.qty);
-          newMutations.push({
-            id: `MUT-${Date.now()}-${prod.id}`,
-            time: now.toISOString(),
-            productId: prod.id,
-            productName: prod.name,
-            type: 'Penjualan POS',
-            qty: -cartItem.qty,
-            finalStock: newStock,
-            actor: cashierName,
-            notes: `Struk ${trxId}`
-          });
-
-          // Peringatan jika stok mencapai atau di bawah batas minimum
-          if (newStock <= prod.minStock) {
-            lowStockAlerts.push({
-              code: prod.code,
-              name: prod.name,
-              stock: newStock,
-              minStock: prod.minStock,
-              unit: prod.unit
-            });
-          }
-
-          return { ...prod, stock: newStock };
-        }
-        return prod;
+    try {
+      const res = await apiRequest('/transactions', {
+        method: 'POST',
+        body: JSON.stringify({
+          customer_name: customer || 'Pelanggan Umum',
+          payment_method: paymentMethod || 'Tunai',
+          cash_paid: Math.round(Number(cash) || 0),
+          items: items.map((i) => ({
+            product_id: i.id,
+            qty: Math.round(Number(i.qty)),
+          })),
+        }),
       });
-    });
 
-    setStockMutations(prev => [...newMutations, ...prev]);
-    setTransactions(prev => [newTransaction, ...prev]);
-
-    // Simulasi Notifikasi Otomatis WhatsApp ke Pemilik (Fase 5)
-    if (waConfig.notifyOwnerOnSale) {
-      const itemsListText = items.map(i => `• ${i.qty}x ${i.name} (Rp ${(i.qty * i.sellingPrice).toLocaleString('id-ID')})`).join('\n');
-      const waMsgContent = `*WARUNG KLONTONG HAJI LUBIS*\n🔔 *NOTIFIKASI TRANSAKSI BARU*\n----------------------------------------\nNo. Struk : ${trxId}\nWaktu     : ${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB\nKasir     : ${cashierName}\nPelanggan : ${customer || 'Pelanggan Umum'}\n\nRincian Belanja:\n${itemsListText}\n\n*Total Belanja : Rp ${numericTotal.toLocaleString('id-ID')}*\nMetode Bayar  : ${paymentMethod}\n----------------------------------------\n_Pesan otomatis simulasi POS Haji Lubis_`;
-
-      sendSimulatedWaMessage({
-        recipientName: waConfig.ownerName || 'Haji Lubis (Pemilik)',
-        recipientPhone: waConfig.activeNumber,
-        type: 'Transaksi POS',
-        summary: `Transaksi Baru ${trxId} (${customer || 'Pelanggan Umum'}) - Rp ${numericTotal.toLocaleString('id-ID')}`,
-        content: waMsgContent
-      });
+      const mappedTrx = mapTransactionFromApi(res.data);
+      await syncAllData(currentRole);
+      showToast(`Transaksi ${mappedTrx.id} berhasil disimpan ke database!`, 'success');
+      return { success: true, transaction: mappedTrx };
+    } catch (err) {
+      return { success: false, error: err.message };
     }
-
-    // Simulasi Peringatan Stok Menipis ke Pemilik jika ada produk yang menipis (Fase 5)
-    if (waConfig.notifyLowStock && lowStockAlerts.length > 0) {
-      lowStockAlerts.forEach(alertItem => {
-        const stockContent = `*WARUNG KLONTONG HAJI LUBIS*\n⚠️ *PERINGATAN STOK MENIPIS*\n----------------------------------------\nKode Produk : ${alertItem.code}\nNama Produk : ${alertItem.name}\nStok Saat Ini: *${alertItem.stock} ${alertItem.unit}*\nBatas Minimal: ${alertItem.minStock} ${alertItem.unit}\n\nStatus: *Stok Kritis / Perlu Kulakan*\nDisarankan segera menambah persediaan barang ini.\n----------------------------------------\n_Sistem Notifikasi Otomatis POS Haji Lubis_`;
-
-        sendSimulatedWaMessage({
-          recipientName: waConfig.ownerName || 'Haji Lubis (Pemilik)',
-          recipientPhone: waConfig.activeNumber,
-          type: 'Peringatan Stok',
-          summary: `Peringatan Stok: ${alertItem.name} tersisa ${alertItem.stock} ${alertItem.unit}`,
-          content: stockContent
-        });
-      });
-    }
-
-    showToast(`Transaksi ${trxId} berhasil diselesaikan!`, 'success');
-    return { success: true, transaction: newTransaction };
   };
 
-  // Aksi Pembatalan Transaksi (Memerlukan Peran Pemilik/Admin)
-  const cancelTransaction = (transactionId, cancelReason) => {
+  // Pembatalan Transaksi (Pemilik/Admin)
+  const cancelTransaction = async (transactionId, cancelReason) => {
     if (currentRole !== 'Pemilik/Admin') {
       showToast('Akses ditolak: Hanya Pemilik/Admin yang berhak membatalkan transaksi', 'danger');
       return { success: false, error: 'Akses ditolak' };
     }
 
-    const trx = transactions.find(t => t.id === transactionId);
-    if (!trx) {
-      return { success: false, error: 'Transaksi tidak ditemukan' };
+    try {
+      await apiRequest(`/transactions/${encodeURIComponent(transactionId)}/cancel`, {
+        method: 'POST',
+        body: JSON.stringify({
+          cancel_reason: cancelReason || 'Dibatalkan oleh Pemilik',
+        }),
+      });
+      await syncAllData(currentRole);
+      showToast(`Transaksi ${transactionId} berhasil dibatalkan dan stok dikembalikan!`, 'warning');
+      return { success: true };
+    } catch (err) {
+      showToast(err.message, 'danger');
+      return { success: false, error: err.message };
     }
-
-    if (trx.status === 'Dibatalkan') {
-      return { success: false, error: 'Transaksi sudah dibatalkan sebelumnya' };
-    }
-
-    const now = new Date();
-    const actor = 'Haji Lubis (Pemilik)';
-
-    // Update status transaksi
-    setTransactions(prev => prev.map(t => {
-      if (t.id === transactionId) {
-        return {
-          ...t,
-          status: 'Dibatalkan',
-          cancelReason: cancelReason || 'Dibatalkan oleh Pemilik',
-          canceledAt: now.toISOString(),
-          canceledBy: actor
-        };
-      }
-      return t;
-    }));
-
-    // Kembalikan stok barang yang dibeli
-    const restockMutations = [];
-    setProducts(prev => prev.map(prod => {
-      const item = trx.items.find(i => i.id === prod.id || i.name === prod.name);
-      if (item) {
-        const restoredStock = prod.stock + item.qty;
-        restockMutations.push({
-          id: `MUT-${Date.now()}-${prod.id}`,
-          time: now.toISOString(),
-          productId: prod.id,
-          productName: prod.name,
-          type: 'Pembatalan Transaksi',
-          qty: item.qty,
-          finalStock: restoredStock,
-          actor,
-          notes: `Batal ${transactionId}: ${cancelReason || 'Dibatalkan'}`
-        });
-        return { ...prod, stock: restoredStock };
-      }
-      return prod;
-    }));
-
-    setStockMutations(prev => [...restockMutations, ...prev]);
-    showToast(`Transaksi ${transactionId} berhasil dibatalkan dan stok telah dikembalikan!`, 'warning');
-    return { success: true };
   };
 
-  const contextValue = useMemo(() => ({
-    products,
-    transactions,
-    stockMutations,
-    currentRole,
-    setCurrentRole,
-    activeMenu,
-    setActiveMenu,
-    toast,
-    showToast,
-    closeToast,
-    addProduct,
-    updateProduct,
-    deleteProduct,
-    addStockInbound,
-    adjustStockPhysical,
-    completeTransaction,
-    cancelTransaction,
-    waConfig,
-    waLogs,
-    updateWaConfig,
-    sendSimulatedWaMessage,
-    clearWaLogs,
-    currentUser,
-    setCurrentUser,
-    users,
-    auditLogs,
-    login,
-    logout,
-    addUser,
-    changePassword,
-    addAuditLog
-  }), [
-    products,
-    transactions,
-    stockMutations,
-    currentRole,
-    activeMenu,
-    toast,
-    waConfig,
-    waLogs,
-    currentUser,
-    users,
-    auditLogs
-  ]);
+  const contextValue = useMemo(
+    () => ({
+      categories,
+      products,
+      transactions,
+      stockMutations,
+      currentRole,
+      setCurrentRole,
+      activeMenu,
+      setActiveMenu,
+      toast,
+      showToast,
+      closeToast,
+      addProduct,
+      updateProduct,
+      deleteProduct,
+      addStockInbound,
+      adjustStockPhysical,
+      completeTransaction,
+      cancelTransaction,
+      waConfig,
+      waLogs,
+      updateWaConfig,
+      sendSimulatedWaMessage,
+      clearWaLogs,
+      currentUser,
+      isAuthChecking,
+      users,
+      auditLogs,
+      login,
+      logout,
+      addUser,
+      changePassword,
+      resetUserPassword,
+      toggleUserStatus,
+      syncAllData,
+    }),
+    [
+      categories,
+      products,
+      transactions,
+      stockMutations,
+      currentRole,
+      activeMenu,
+      toast,
+      waConfig,
+      waLogs,
+      currentUser,
+      isAuthChecking,
+      users,
+      auditLogs,
+      showToast,
+      closeToast,
+      syncAllData,
+    ]
+  );
 
   return (
     <StoreContext.Provider value={contextValue}>

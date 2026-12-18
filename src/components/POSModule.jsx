@@ -129,7 +129,7 @@ export default function POSModule() {
       } catch (err) {
         console.warn('Camera error:', err);
         setIsCameraLoading(false);
-        setCameraError('Kamera tidak aktif / izin belum diberikan. Silakan gunakan tombol simulasi barcode di bawah atau izinkan kamera di browser.');
+        setCameraError('Kamera tidak aktif / izin belum diberikan. Silakan gunakan tombol uji barcode di bawah atau izinkan kamera di browser.');
         setScannerStatus('Kamera tidak aktif • Silakan gunakan tombol sampel barcode di bawah');
       }
     };
@@ -272,7 +272,7 @@ export default function POSModule() {
   };
 
   // Submit transaction
-  const handleCheckout = (e) => {
+  const handleCheckout = async (e) => {
     e.preventDefault();
     if (cart.length === 0) {
       setPaymentError('Keranjang belanja masih kosong!');
@@ -284,7 +284,7 @@ export default function POSModule() {
       return;
     }
 
-    const result = completeTransaction({
+    const result = await completeTransaction({
       items: cart,
       total: totalAmount,
       cash: numericCash,
@@ -325,7 +325,7 @@ export default function POSModule() {
     });
 
     setWaReceiptSent(true);
-    showToast(`Struk berhasil dikirim ke WhatsApp ${waCustomerPhone} (Simulasi)!`, 'success');
+    showToast(`Struk berhasil dikirim ke WhatsApp ${waCustomerPhone}!`, 'success');
   };
 
   return (
@@ -771,10 +771,10 @@ export default function POSModule() {
                 <span>{scannerStatus}</span>
               </div>
 
-              {/* Quick Sample Barcodes (Simulasi Scan Produk Pabrik) */}
+              {/* Quick Sample Barcodes */}
               <div className="scanner-quick-test-section">
                 <label className="form-label text-xs font-semibold">
-                  Uji Coba Cepat Barcode Produk (Simulasi Kamera Membaca Barcode):
+                  Uji Coba Cepat Barcode Produk:
                 </label>
                 <div className="quick-barcodes-grid">
                   <button
@@ -870,7 +870,7 @@ export default function POSModule() {
                 <CheckCircle2 size={24} />
               </div>
               <h3 className="receipt-modal-title">Transaksi Berhasil Diselesaikan!</h3>
-              <p className="receipt-modal-subtitle">Struk telah tercatat di memori lokal & stok telah dikurangi</p>
+              <p className="receipt-modal-subtitle">Struk telah tersimpan &amp; stok telah diperbarui</p>
             </div>
 
             <div className="receipt-paper">
@@ -924,15 +924,14 @@ export default function POSModule() {
 
               <div className="receipt-divider-dash"></div>
               <p className="receipt-thankyou">-- TERIMA KASIH ATAS KUNJUNGAN ANDA --</p>
-              <p className="receipt-demo-note">(Struk Simulasi Front-End)</p>
             </div>
 
-            {/* WA Digital Receipt Simulation Section */}
+            {/* WA Digital Receipt Section */}
             {waConfig.sendCustomerReceipt && (
               <div className="receipt-wa-share-card">
                 <div className="wa-share-header">
                   <MessageSquare size={16} className="text-success" />
-                  <strong>Kirim Struk Digital ke WhatsApp Pelanggan (Simulasi)</strong>
+                  <strong>Kirim Struk Digital ke WhatsApp Pelanggan</strong>
                 </div>
 
                 <div className="wa-share-input-row">
@@ -952,7 +951,7 @@ export default function POSModule() {
                     {waReceiptSent ? (
                       <>
                         <Check size={14} />
-                        <span>Terkirim ke Log WA!</span>
+                        <span>Terkirim ke WhatsApp!</span>
                       </>
                     ) : (
                       <>
@@ -964,7 +963,7 @@ export default function POSModule() {
                 </div>
                 {waReceiptSent && (
                   <span className="text-xs text-success font-semibold mt-1 block">
-                    ✓ Struk tersimpan di tab Riwayat WhatsApp Gateway
+                    ✓ Struk berhasil dikirim &amp; tercatat di Riwayat WhatsApp
                   </span>
                 )}
               </div>
@@ -978,7 +977,7 @@ export default function POSModule() {
                 title="Cetak struk via dialog cetak browser"
               >
                 <Printer size={16} />
-                <span>Cetak Struk (Simulasi)</span>
+                <span>Cetak Struk</span>
               </button>
               <button
                 type="button"

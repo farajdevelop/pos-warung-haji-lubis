@@ -182,9 +182,9 @@ export default function ReportModule() {
   };
 
   // Confirm cancel transaction
-  const handleConfirmCancel = () => {
+  const handleConfirmCancel = async () => {
     if (!cancelTargetTrx) return;
-    cancelTransaction(cancelTargetTrx.id, cancelReason);
+    await cancelTransaction(cancelTargetTrx.id, cancelReason);
     setCancelTargetTrx(null);
     if (selectedTrx?.id === cancelTargetTrx.id) {
       setSelectedTrx(null);
@@ -659,7 +659,7 @@ export default function ReportModule() {
                 <span>
                   <strong>Akses Dibatasi:</strong> Peran Anda saat ini adalah <strong>{currentRole}</strong>.
                   Sesuai aturan keamanan warung, hanya <strong>Pemilik/Admin</strong> yang berhak membatalkan transaksi.
-                  Silakan beralih ke peran Pemilik/Admin di sidebar footer untuk melanjutkan demonstrasi.
+                  Silakan masuk menggunakan akun Pemilik/Admin untuk mengakses fitur ini.
                 </span>
               </div>
             ) : (

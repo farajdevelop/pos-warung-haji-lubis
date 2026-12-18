@@ -14,10 +14,20 @@ import Toast from './components/Toast';
 import { DEMO_INFO } from './data/dummyData';
 
 function AppContent() {
-  const { activeMenu, setActiveMenu, currentRole, setCurrentRole, currentUser } = useStore();
+  const { activeMenu, setActiveMenu, currentRole, setCurrentRole, currentUser, isAuthChecking } = useStore();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // If not logged in, render the dedicated Login Screen (Fase 6)
+  if (isAuthChecking) {
+    return (
+      <div className="app-login-viewport" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+        <div className="card" style={{ padding: '24px 32px', textAlign: 'center' }}>
+          <p className="font-semibold">Memuat sesi POS Warung Klontong Haji Lubis...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If not logged in, render the dedicated Login Screen
   if (!currentUser) {
     return (
       <div className="app-login-viewport">
@@ -79,11 +89,9 @@ function AppContent() {
         <footer className="app-footer">
           <div className="footer-left">
             <span>&copy; 2026 {DEMO_INFO.storeName}. Hak Cipta Dilindungi.</span>
-            <span className="bullet">&bull;</span>
-            <span className="footer-demo-pill">Mode Demo Frontend (Fase 6: Pengguna, Role Demo & RBAC)</span>
           </div>
           <div className="footer-right">
-            <span>Versi {DEMO_INFO.version}</span>
+            <span>Sistem POS &amp; Manajemen Warung</span>
           </div>
         </footer>
       </div>

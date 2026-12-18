@@ -209,19 +209,11 @@ export default function WhatsAppModule({ currentRole }) {
           <MessageSquare size={24} />
         </div>
         <div>
-          <div className="module-phase-tag phase-active">Fase 5 Aktif — Simulasi Front-End</div>
-          <h2 className="module-title">Simulasi WhatsApp Gateway Warung</h2>
+          <div className="module-phase-tag phase-active">WhatsApp Gateway Aktif</div>
+          <h2 className="module-title">WhatsApp Gateway Warung</h2>
           <p className="module-desc">
-            Visualisasi notifikasi otomatis ke WhatsApp pemilik warung untuk transaksi kasir, rekap omzet tutup toko, peringatan stok menipis, dan pengiriman struk digital pelanggan.
+            Notifikasi otomatis ke WhatsApp pemilik warung untuk transaksi kasir, rekap omzet tutup toko, peringatan stok menipis, dan pengiriman struk digital pelanggan.
           </p>
-        </div>
-      </div>
-
-      {/* Demo Warning Banner */}
-      <div className="demo-alert-banner">
-        <AlertTriangle size={18} className="alert-icon" />
-        <div className="alert-text">
-          <strong>Mode Simulasi Front-End (Tanpa WhatsApp API / Biaya):</strong> Fitur ini murni simulasi lokal pada peramban. Tidak ada biaya pesan, webhook, ataupun nomor ponsel sungguhan yang dihubungi. Semua pesan tercatat pada memori sesi lokal.
         </div>
       </div>
 
@@ -231,8 +223,8 @@ export default function WhatsAppModule({ currentRole }) {
           <div className="wa-status-indicator">
             <span className="wa-pulse-dot"></span>
             <div>
-              <span className="wa-status-label">Status Gateway Simulasi:</span>
-              <strong className="wa-status-text">Terhubung (Local Mock)</strong>
+              <span className="wa-status-label">Status Gateway:</span>
+              <strong className="wa-status-text">Terhubung</strong>
             </div>
           </div>
           <div className="wa-status-phone">
@@ -302,7 +294,7 @@ export default function WhatsAppModule({ currentRole }) {
               <div className="form-row">
                 <div className="form-group flex-1">
                   <label className="form-label">
-                    Nomor WhatsApp Pemilik (Nomor Contoh Dummy) <span className="text-danger">*</span>
+                    Nomor WhatsApp Pemilik <span className="text-danger">*</span>
                   </label>
                   <input
                     type="text"
@@ -312,7 +304,7 @@ export default function WhatsAppModule({ currentRole }) {
                     onChange={(e) => setFormConfig({ ...formConfig, activeNumber: e.target.value })}
                     required
                   />
-                  <span className="form-help">Nomor fiktif/dummy yang menerima laporan operasional toko</span>
+                  <span className="form-help">Nomor WhatsApp aktif yang menerima laporan operasional toko</span>
                 </div>
 
                 <div className="form-group flex-1">
@@ -427,7 +419,7 @@ export default function WhatsAppModule({ currentRole }) {
             <div className="panel">
               <div className="panel-header">
                 <div>
-                  <h3 className="panel-title">Pengirim Pesan Simulasi</h3>
+                  <h3 className="panel-title">Kirim Pesan WhatsApp</h3>
                   <p className="panel-desc">Pilih template notifikasi atau ketik pesan kustom untuk menguji alur gateway</p>
                 </div>
               </div>
@@ -534,12 +526,12 @@ export default function WhatsAppModule({ currentRole }) {
                     {isSimulating ? (
                       <>
                         <RotateCcw size={16} className="spin" />
-                        <span>Mengirim Pesan Simulasi...</span>
+                        <span>Mengirim Pesan...</span>
                       </>
                     ) : (
                       <>
                         <Send size={16} />
-                        <span>Kirim Pesan Simulasi Sekarang</span>
+                        <span>Kirim Pesan Sekarang</span>
                       </>
                     )}
                   </button>
@@ -667,7 +659,7 @@ export default function WhatsAppModule({ currentRole }) {
                   {filteredLogs.length === 0 ? (
                     <tr>
                       <td colSpan="6" className="text-center py-8 text-muted">
-                        Tidak ada riwayat pesan simulasi yang sesuai filter.
+                        Tidak ada riwayat pesan yang sesuai filter.
                       </td>
                     </tr>
                   ) : (
@@ -698,7 +690,7 @@ export default function WhatsAppModule({ currentRole }) {
                         <td>
                           <span className="badge badge-success">
                             <CheckCheck size={12} />
-                            <span>{log.status} (Simulasi)</span>
+                            <span>{log.status}</span>
                           </span>
                         </td>
                         <td className="text-right">
@@ -731,7 +723,7 @@ export default function WhatsAppModule({ currentRole }) {
             <div className="modal-header">
               <div className="modal-title-wrap">
                 <MessageSquare size={18} className="text-success" />
-                <h3 className="modal-title">Detail Pesan WhatsApp Simulasi</h3>
+                <h3 className="modal-title">Detail Pesan WhatsApp</h3>
               </div>
               <button
                 type="button"

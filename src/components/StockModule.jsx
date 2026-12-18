@@ -64,9 +64,9 @@ export default function StockModule() {
   };
 
   // Submit Inbound
-  const handleSubmitInbound = (e) => {
+  const handleSubmitInbound = async (e) => {
     e.preventDefault();
-    const success = addStockInbound({
+    const success = await addStockInbound({
       productId: inboundForm.productId,
       qty: inboundForm.qty,
       notes: inboundForm.notes,
@@ -78,9 +78,9 @@ export default function StockModule() {
   };
 
   // Submit Adjust
-  const handleSubmitAdjust = (e) => {
+  const handleSubmitAdjust = async (e) => {
     e.preventDefault();
-    const success = adjustStockPhysical({
+    const success = await adjustStockPhysical({
       productId: adjustForm.productId,
       finalStock: adjustForm.finalStock,
       reason: adjustForm.reason

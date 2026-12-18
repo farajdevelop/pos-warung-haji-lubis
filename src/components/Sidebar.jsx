@@ -94,12 +94,6 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* Demo Indicator Notice */}
-        <div className="sidebar-demo-notice">
-          <span className="demo-dot"></span>
-          <span>Mode Simulasi Front-End</span>
-        </div>
-
         {/* Navigation Menu */}
         <nav className="sidebar-nav">
           <div className="nav-group-title">Menu Utama</div>

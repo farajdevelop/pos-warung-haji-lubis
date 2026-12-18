@@ -28,8 +28,9 @@ export default function UserModule({ currentRole, setCurrentRole }) {
     users,
     addUser,
     currentUser,
-    login,
     changePassword,
+    resetUserPassword,
+    toggleUserStatus,
     auditLogs,
     showToast
   } = useStore();
@@ -41,11 +42,16 @@ export default function UserModule({ currentRole, setCurrentRole }) {
   const [newUserData, setNewUserData] = useState({
     name: '',
     username: '',
+    password: '',
     role: 'Kasir',
     email: '',
     phone: '',
     status: 'Aktif'
   });
+
+  // Modal Reset Password User (Khusus Admin)
+  const [resetPassTarget, setResetPassTarget] = useState(null);
+  const [resetPassValue, setResetPassValue] = useState('');
 
   // Password Change State
   const [oldPassword, setOldPassword] = useState('');
@@ -60,34 +66,57 @@ export default function UserModule({ currentRole, setCurrentRole }) {
   const [auditRoleFilter, setAuditRoleFilter] = useState('Semua');
 
   // Handle Add User Submit
-  const handleAddUserSubmit = (e) => {
+  const handleAddUserSubmit = async (e) => {
     e.preventDefault();
     if (!newUserData.name.trim() || !newUserData.username.trim()) {
       showToast('Nama dan username tidak boleh kosong', 'danger');
       return;
     }
 
-    addUser({
+    if (newUserData.password.length < 6) {
+      showToast('Kata sandi minimal 6 karakter', 'danger');
+      return;
+    }
+
+    const created = await addUser({
       name: newUserData.name.trim(),
       username: newUserData.username.trim().toLowerCase(),
+      password: newUserData.password,
       role: newUserData.role,
-      email: newUserData.email.trim() || `${newUserData.username.toLowerCase()}@warungdemo.id`,
-      phone: newUserData.phone.trim() || '0812-0000-0000 (Demo)'
+      email: newUserData.email.trim() || `${newUserData.username.toLowerCase()}@warunghajilubis.id`,
+      phone: newUserData.phone.trim() || '-'
     });
 
-    setIsAddUserModalOpen(false);
-    setNewUserData({
-      name: '',
-      username: '',
-      role: 'Kasir',
-      email: '',
-      phone: '',
-      status: 'Aktif'
-    });
+    if (created) {
+      setIsAddUserModalOpen(false);
+      setNewUserData({
+        name: '',
+        username: '',
+        password: '',
+        role: 'Kasir',
+        email: '',
+        phone: '',
+        status: 'Aktif'
+      });
+    }
+  };
+
+  const handleResetUserPasswordSubmit = async (e) => {
+    e.preventDefault();
+    if (!resetPassTarget) return;
+    if (resetPassValue.length < 6) {
+      showToast('Kata sandi baru minimal 6 karakter', 'danger');
+      return;
+    }
+    const ok = await resetUserPassword(resetPassTarget.id, resetPassValue);
+    if (ok) {
+      setResetPassTarget(null);
+      setResetPassValue('');
+    }
   };
 
   // Handle Password Change Submit
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     setPassError('');
 
@@ -106,14 +135,16 @@ export default function UserModule({ currentRole, setCurrentRole }) {
       return;
     }
 
-    changePassword({
+    const ok = await changePassword({
       currentPassword: oldPassword,
       newPassword
     });
 
-    setOldPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+    if (ok) {
+      setOldPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    }
   };
 
   // Filtered Audit Logs
@@ -140,19 +171,11 @@ export default function UserModule({ currentRole, setCurrentRole }) {
           <Users size={24} />
         </div>
         <div>
-          <div className="module-phase-tag phase-active">Fase 6 Aktif — Manajemen Pengguna & Hak Akses</div>
-          <h2 className="module-title">Manajemen Pengguna, Hak Akses & Audit Log</h2>
+          <div className="module-phase-tag phase-active">Manajemen Pengguna &amp; Hak Akses</div>
+          <h2 className="module-title">Manajemen Pengguna, Hak Akses &amp; Audit Log</h2>
           <p className="module-desc">
-            Pengelolaan akun kasir toko, pemisahan hak akses peran (Pemilik/Admin vs Kasir), formulir ganti kata sandi simulasi, dan pencatatan audit log aktivitas sistem.
+            Pengelolaan akun kasir toko, pemisahan hak akses peran (Pemilik/Admin vs Kasir), pengaturan kata sandi, dan pencatatan audit log aktivitas sistem.
           </p>
-        </div>
-      </div>
-
-      {/* Demo Warning */}
-      <div className="demo-alert-banner">
-        <AlertTriangle size={18} className="alert-icon" />
-        <div className="alert-text">
-          <strong>Mode Simulasi Hak Akses (RBAC Front-End):</strong> Akun dan kata sandi di bawah ini adalah simulasi antarmuka klien. Tidak ada data sandi nyata atau server backend eksternal. Perubahan peran langsung memengaruhi menu dan aksi yang diizinkan.
         </div>
       </div>
 
@@ -299,17 +322,37 @@ export default function UserModule({ currentRole, setCurrentRole }) {
                         <span className="badge badge-success">{u.status || 'Aktif'}</span>
                       </td>
                       <td className="text-right">
-                        {currentUser?.id !== u.id ? (
-                          <button
-                            type="button"
-                            className="btn btn-outline btn-xs"
-                            onClick={() => login(u)}
-                            title={`Beralih dan masuk sebagai ${u.name}`}
-                          >
-                            <span>Ganti ke Akun Ini</span>
-                          </button>
+                        {isOwner ? (
+                          <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-xs"
+                              onClick={() => {
+                                setResetPassTarget(u);
+                                setResetPassValue('');
+                              }}
+                              title={`Ubah kata sandi ${u.name}`}
+                            >
+                              <KeyRound size={12} />
+                              <span>Ubah Sandi</span>
+                            </button>
+                            {currentUser?.id !== u.id && (
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-xs"
+                                onClick={() =>
+                                  toggleUserStatus(
+                                    u.id,
+                                    u.status === 'Aktif' ? 'Nonaktif' : 'Aktif'
+                                  )
+                                }
+                              >
+                                <span>{u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}</span>
+                              </button>
+                            )}
+                          </div>
                         ) : (
-                          <span className="text-xs text-muted">Akun Anda</span>
+                          <span className="text-xs text-muted">-</span>
                         )}
                       </td>
                     </tr>
@@ -563,13 +606,27 @@ export default function UserModule({ currentRole, setCurrentRole }) {
                   </div>
                 </div>
 
+                <div className="form-group">
+                  <label className="form-label font-semibold">
+                    Kata Sandi Awal <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    className="form-control"
+                    placeholder="Minimal 6 karakter"
+                    value={newUserData.password}
+                    onChange={(e) => setNewUserData({ ...newUserData, password: e.target.value })}
+                    required
+                  />
+                </div>
+
                 <div className="form-row">
                   <div className="form-group flex-1">
-                    <label className="form-label">Email Kontak (Dummy)</label>
+                    <label className="form-label">Email Kontak</label>
                     <input
                       type="email"
                       className="form-control"
-                      placeholder="budi@warungdemo.id"
+                      placeholder="budi@warunghajilubis.id"
                       value={newUserData.email}
                       onChange={(e) => setNewUserData({ ...newUserData, email: e.target.value })}
                     />
@@ -599,6 +656,56 @@ export default function UserModule({ currentRole, setCurrentRole }) {
                 <button type="submit" className="btn btn-primary">
                   <Check size={16} />
                   <span>Simpan Akun Pengguna</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Modal Reset Password User (Khusus Admin) */}
+      {resetPassTarget && (
+        <div className="modal-backdrop">
+          <div className="modal-content modal-sm">
+            <div className="modal-header">
+              <div className="modal-title-wrap">
+                <KeyRound size={20} className="text-primary" />
+                <h3 className="modal-title">Ubah Kata Sandi: {resetPassTarget.name}</h3>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setResetPassTarget(null)}
+              >
+                &times;
+              </button>
+            </div>
+            <form onSubmit={handleResetUserPasswordSubmit}>
+              <div className="modal-body">
+                <div className="form-group">
+                  <label className="form-label font-semibold">
+                    Kata Sandi Baru <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    className="form-control"
+                    placeholder="Minimal 6 karakter..."
+                    value={resetPassValue}
+                    onChange={(e) => setResetPassValue(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setResetPassTarget(null)}
+                >
+                  Batal
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  <Check size={16} />
+                  <span>Simpan Kata Sandi</span>
                 </button>
               </div>
             </form>

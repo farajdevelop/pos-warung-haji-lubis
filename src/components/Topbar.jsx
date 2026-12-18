@@ -44,12 +44,6 @@ export default function Topbar({
           <span>{formatDateID(currentDate, false)}</span>
         </div>
 
-        {/* Prominent Demo Badge */}
-        <div className="demo-badge-pill" title="Semua data tersimpan secara lokal pada sesi browser">
-          <Sparkles size={14} className="demo-sparkle-icon" />
-          <span>Mode Demo</span>
-        </div>
-
         {/* Active User Info & Role Tag */}
         <div className="topbar-user-badge">
           <div className="topbar-avatar">

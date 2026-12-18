@@ -2387,7 +2387,10 @@ code {
 
 .camera-video-container,
 .camera-video-mock {
-  height: 240px;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 360px;
+  min-height: 220px;
   background: #020617;
   position: relative;
   display: flex;
@@ -2400,9 +2403,9 @@ code {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 1;
 }
 
@@ -3165,3 +3168,121 @@ code {
   .quick-pay-buttons { grid-template-columns: repeat(2, 1fr); }
   .receipt-modal { max-width: 100%; padding: 12px; }
 }
+
+/* ============================================================================
+   Enhanced Fluid Responsiveness (HP / Tablet / Laptop / PC)
+   ============================================================================ */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.table-responsive,
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pos-products-grid {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.filter-bar,
+.module-actions-wrap,
+.module-tabs,
+.report-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 1280px) {
+  .app-content-container {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .quick-roles-container {
+    grid-template-columns: 1fr;
+  }
+
+  .login-page-wrapper {
+    padding: 16px 12px;
+  }
+
+  .login-container {
+    padding: 24px 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-topbar {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .topbar-right {
+    gap: 8px;
+  }
+
+  .topbar-user-badge {
+    padding: 4px 8px;
+  }
+
+  .modal-content {
+    width: calc(100vw - 24px);
+    margin: 12px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .module-actions-wrap > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-user-text {
+    display: none;
+  }
+
+  .topbar-logout-btn span {
+    display: none;
+  }
+
+  .topbar-logout-btn {
+    padding: 8px;
+  }
+
+  .login-tabs {
+    flex-direction: column;
+  }
+
+  .pos-products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-toast {
+    left: 12px;
+    right: 12px;
+    top: 12px;
+  }
+
+  .camera-video-container,
+  .camera-video-mock {
+    aspect-ratio: 3 / 4;
+    max-height: 55vh;
+    min-height: 260px;
+  }
+}
+

@@ -7,9 +7,9 @@ export const DEMO_INFO = {
   storeName: 'Warung Klontong Haji Lubis',
   storeTagline: 'Sistem POS & Manajemen Warung Modern',
   address: 'Jl. Merdeka No. 45, Tebet, Jakarta Selatan',
-  phoneDemo: '0812-9876-5432 (Simulasi)',
-  version: '1.2.0-fase4-analitik',
-  isDemo: true
+  phoneDemo: '0812-9876-5432',
+  version: '1.0.0',
+  isDemo: false
 };
 
 export const CATEGORIES = [
