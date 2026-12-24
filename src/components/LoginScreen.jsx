@@ -7,12 +7,14 @@ import {
   Eye,
   EyeOff,
   AlertTriangle,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DEMO_INFO } from '../data/dummyData';
 
 export default function LoginScreen() {
-  const { login, showToast } = useStore();
+  const { login, showToast, theme, toggleTheme } = useStore();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +43,17 @@ export default function LoginScreen() {
 
   return (
     <div className="login-page-wrapper">
-      <div className="login-container" style={{ maxWidth: '460px' }}>
+      <div className="login-container" style={{ maxWidth: '460px', position: 'relative' }}>
+        <button
+          type="button"
+          className="theme-toggle-btn"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+          aria-label="Ubah Tema Terang/Gelap"
+          style={{ position: 'absolute', top: '16px', right: '16px' }}
+        >
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
         {/* Brand Header */}
         <div className="login-brand-header">
           <div className="login-logo-box">

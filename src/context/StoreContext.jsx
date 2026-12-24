@@ -30,6 +30,16 @@ export function StoreProvider({ children }) {
   const [currentRole, setCurrentRole] = useState('Pemilik/Admin');
   const [activeMenu, setActiveMenu] = useState('dashboard');
   const [toast, setToast] = useState(null);
+  const [theme, setTheme] = useState(() => localStorage.getItem('pos_haji_lubis_theme') || 'light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('pos_haji_lubis_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const [users, setUsers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
@@ -497,6 +507,8 @@ export function StoreProvider({ children }) {
       resetUserPassword,
       toggleUserStatus,
       syncAllData,
+      theme,
+      toggleTheme,
     }),
     [
       categories,
@@ -512,9 +524,11 @@ export function StoreProvider({ children }) {
       isAuthChecking,
       users,
       auditLogs,
+      theme,
       showToast,
       closeToast,
       syncAllData,
+      toggleTheme,
     ]
   );
 

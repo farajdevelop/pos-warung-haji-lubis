@@ -907,15 +907,18 @@ code {
    ================================================================ */
 .pos-layout {
   display: grid;
-  grid-template-columns: 1.8fr 1.2fr;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
   gap: 20px;
   align-items: start;
+  width: 100%;
 }
 
 .pos-catalog-section {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  width: 100%;
 }
 
 .pos-search-bar-wrap {
@@ -927,16 +930,20 @@ code {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  width: 100%;
 }
 
 .pos-search-input-box {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: var(--color-page);
   border: 1px solid var(--color-border-dark);
-  padding: 8px 14px;
+  padding: 8px 10px;
   border-radius: var(--radius-md);
+  width: 100%;
+  min-width: 0;
 }
 
 .pos-search-input {
@@ -3148,8 +3155,8 @@ code {
   .app-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
   .wa-toggle-grid { grid-template-columns: 1fr; }
   .template-selector-grid { grid-template-columns: 1fr; }
-  .barcode-btn-label { display: none; }
-  .btn-barcode-scan { padding: 6px 8px; }
+  .barcode-btn-label { font-size: 11px; }
+  .btn-barcode-scan { padding: 6px 8px; font-size: 12px; }
   .modal-content { max-height: 90vh; }
 }
 
@@ -3317,4 +3324,126 @@ html, body {
     min-height: 260px;
   }
 }
+
+/* ============================================================================
+   Light / Dark Theme Toggle & Dark Mode Palette
+   ============================================================================ */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  transition: all var(--transition-fast);
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--color-brand-blue);
+  color: var(--color-brand-blue);
+}
+
+[data-theme="dark"] {
+  --color-white: #1E293B;
+  --color-page: #0F172A;
+  --color-surface-hover: #273549;
+  --color-text: #F1F5F9;
+  --color-muted: #94A3B8;
+  --color-border: #334155;
+  --color-border-dark: #475569;
+  --color-success-bg: rgba(22, 138, 95, 0.18);
+  --color-warning-bg: rgba(197, 136, 34, 0.18);
+  --color-danger-bg: rgba(217, 54, 69, 0.18);
+  --color-info-bg: rgba(37, 99, 235, 0.18);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] body {
+  background-color: var(--color-page);
+  color: var(--color-text);
+}
+
+[data-theme="dark"] .app-topbar,
+[data-theme="dark"] .app-footer,
+[data-theme="dark"] .kpi-card,
+[data-theme="dark"] .panel,
+[data-theme="dark"] .card,
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .login-container,
+[data-theme="dark"] .pos-product-card,
+[data-theme="dark"] .pos-cart-section,
+[data-theme="dark"] .pos-search-bar-wrap,
+[data-theme="dark"] .user-active-card,
+[data-theme="dark"] .wa-status-card {
+  background-color: #1E293B;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .pos-search-input-box,
+[data-theme="dark"] .filter-search-box,
+[data-theme="dark"] .filter-select {
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+
+.filter-search-box {
+  min-width: 0;
+  width: 100%;
+}
+
+.filter-search-box input {
+  min-width: 0;
+  width: 100%;
+}
+
+[data-theme="dark"] .app-table th {
+  background-color: #0F172A;
+  color: #CBD5E1;
+  border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .app-table td {
+  border-bottom-color: #334155;
+  color: #E2E8F0;
+}
+
+[data-theme="dark"] .row-active-user {
+  background-color: #273549;
+}
+
+[data-theme="dark"] .topbar-user-name,
+[data-theme="dark"] .active-user-name,
+[data-theme="dark"] .trx-id,
+[data-theme="dark"] .trx-total,
+[data-theme="dark"] .crumb-current,
+[data-theme="dark"] .module-heading,
+[data-theme="dark"] .module-title,
+[data-theme="dark"] .panel-title {
+  color: #F8FAFC;
+}
+
+[data-theme="dark"] .cashier-tag,
+[data-theme="dark"] code {
+  background-color: #0F172A;
+  color: #93C5FD;
+}
+
+[data-theme="dark"] .btn-barcode-scan {
+  background-color: rgba(37, 99, 235, 0.2);
+  border-color: #3B82F6;
+  color: #93C5FD;
+}
+
+[data-theme="dark"] .receipt-paper {
+  background-color: #FFFFFF;
+  color: #172033;
+}
+
 

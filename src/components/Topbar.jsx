@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, Sparkles, Calendar, LogOut, ShieldCheck, UserCheck } from 'lucide-react';
+import { Menu, Calendar, LogOut, ShieldCheck, UserCheck, Sun, Moon } from 'lucide-react';
 import { formatDateID } from '../utils/formatters';
 import { useStore } from '../context/StoreContext';
 
@@ -9,9 +9,9 @@ export default function Topbar({
   onOpenSidebar,
   currentRole
 }) {
-  const { currentUser, logout } = useStore();
+  const { currentUser, logout, theme, toggleTheme } = useStore();
   const currentMenuItem = menuItems.find(m => m.id === activeMenu) || menuItems[0];
-  const currentDate = new Date('2026-10-16T13:10:00');
+  const currentDate = new Date();
 
   const handleLogout = () => {
     if (window.confirm(`Keluar dari sesi ${currentUser?.name || currentRole}? Anda akan kembali ke halaman login.`)) {
@@ -43,6 +43,17 @@ export default function Topbar({
           <Calendar size={14} />
           <span>{formatDateID(currentDate, false)}</span>
         </div>
+
+        {/* Theme Toggle Button */}
+        <button
+          type="button"
+          className="theme-toggle-btn"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+          aria-label="Ubah Tema Terang/Gelap"
+        >
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
 
         {/* Active User Info & Role Tag */}
         <div className="topbar-user-badge">
