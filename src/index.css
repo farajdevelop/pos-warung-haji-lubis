@@ -3473,6 +3473,27 @@ html, body {
   color: #F1F5F9;
 }
 
+[data-theme="dark"] .wa-status-card {
+  background: #1E293B;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+
+[data-theme="dark"] .wa-status-label {
+  color: #4ADE80;
+}
+
+[data-theme="dark"] .module-icon-wrap {
+  background: #0F172A;
+  border: 1px solid #334155;
+  color: #93C5FD;
+}
+
+[data-theme="dark"] .module-icon-wrap.icon-green {
+  color: #4ADE80;
+}
+
+[data-theme="dark"] .category-pill,
 [data-theme="dark"] .badge-neutral,
 [data-theme="dark"] .category-badge,
 [data-theme="dark"] .product-category-pill,

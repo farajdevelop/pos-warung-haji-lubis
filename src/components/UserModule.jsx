@@ -197,26 +197,8 @@ export default function UserModule({ currentRole, setCurrentRole }) {
               </span>
             </div>
             <span className="active-user-email">
-              {currentUser?.email || 'haji.lubis@warungdemo.id'} • Username: <strong>{currentUser?.username || 'admin'}</strong>
+              {currentUser?.email || '-'} • Username: <strong>{currentUser?.username || 'admin'}</strong>
             </span>
-          </div>
-        </div>
-
-        <div className="user-active-right">
-          <span className="text-xs text-muted block mb-1">Beralih Cepat Antar Akun Demo:</span>
-          <div className="role-switch-btns-group">
-            {users.map(u => (
-              <button
-                key={u.id}
-                type="button"
-                className={`btn btn-sm ${currentUser?.id === u.id ? 'btn-primary' : 'btn-outline'}`}
-                onClick={() => login(u)}
-                title={`Masuk sebagai ${u.name} (${u.role})`}
-              >
-                {u.role === 'Pemilik/Admin' ? <ShieldCheck size={14} /> : <UserCheck size={14} />}
-                <span>{u.name} ({u.role === 'Pemilik/Admin' ? 'Admin' : 'Kasir'})</span>
-              </button>
-            ))}
           </div>
         </div>
       </div>
@@ -237,7 +219,7 @@ export default function UserModule({ currentRole, setCurrentRole }) {
           onClick={() => setActiveTab('password')}
         >
           <KeyRound size={16} />
-          <span>Ganti Kata Sandi (Simulasi)</span>
+          <span>Ganti Kata Sandi</span>
         </button>
         <button
           type="button"
@@ -447,7 +429,7 @@ export default function UserModule({ currentRole, setCurrentRole }) {
               <div className="form-actions-row">
                 <button type="submit" className="btn btn-primary">
                   <CheckCircle2 size={16} />
-                  <span>Perbarui Kata Sandi (Simulasi)</span>
+                  <span>Perbarui Kata Sandi</span>
                 </button>
               </div>
             </form>
