@@ -1,5 +1,6 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1'
+).replace(/\/+$/, '');
 
 const TOKEN_STORAGE_KEY = 'pos_haji_lubis_token';
 
@@ -15,13 +16,14 @@ export const setStoredToken = (token) => {
 
 export async function apiRequest(path, options = {}) {
   const token = getStoredToken();
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
   const headers = {
     ...(options.body ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${cleanPath}`, {
     ...options,
     headers,
   });
