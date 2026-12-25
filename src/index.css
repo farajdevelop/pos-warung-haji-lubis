@@ -3347,6 +3347,7 @@ html, body {
 }
 
 [data-theme="dark"] {
+  --color-brand-navy: #E2E8F0;
   --color-white: #1E293B;
   --color-page: #0F172A;
   --color-surface-hover: #273549;
@@ -3354,11 +3355,19 @@ html, body {
   --color-muted: #94A3B8;
   --color-border: #334155;
   --color-border-dark: #475569;
-  --color-success-bg: rgba(22, 138, 95, 0.18);
-  --color-warning-bg: rgba(197, 136, 34, 0.18);
-  --color-danger-bg: rgba(217, 54, 69, 0.18);
-  --color-info-bg: rgba(37, 99, 235, 0.18);
+  --color-success-bg: rgba(22, 138, 95, 0.22);
+  --color-warning-bg: rgba(197, 136, 34, 0.22);
+  --color-danger-bg: rgba(217, 54, 69, 0.22);
+  --color-info-bg: rgba(37, 99, 235, 0.22);
   color-scheme: dark;
+}
+
+[data-theme="dark"] .app-sidebar {
+  background-color: #172554;
+}
+
+[data-theme="dark"] .welcome-banner {
+  background: linear-gradient(135deg, #172554, #1E3A8A);
 }
 
 [data-theme="dark"] body {
@@ -3373,14 +3382,67 @@ html, body {
 [data-theme="dark"] .card,
 [data-theme="dark"] .modal-content,
 [data-theme="dark"] .login-container,
+[data-theme="dark"] .login-form-box,
 [data-theme="dark"] .pos-product-card,
 [data-theme="dark"] .pos-cart-section,
 [data-theme="dark"] .pos-search-bar-wrap,
 [data-theme="dark"] .user-active-card,
-[data-theme="dark"] .wa-status-card {
+[data-theme="dark"] .wa-status-card,
+[data-theme="dark"] .module-header-box,
+[data-theme="dark"] .tabs-container,
+[data-theme="dark"] .wa-toggle-card,
+[data-theme="dark"] .cart-item-row {
   background-color: #1E293B;
   border-color: #334155;
   color: #F1F5F9;
+}
+
+[data-theme="dark"] .low-stock-item {
+  background-color: rgba(197, 136, 34, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #FDE68A;
+}
+
+[data-theme="dark"] .low-stock-item strong,
+[data-theme="dark"] .low-stock-item span {
+  color: #FDE68A;
+}
+
+[data-theme="dark"] .btn-secondary {
+  background-color: #334155;
+  border-color: #475569;
+  color: #F8FAFC;
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+  background-color: #475569;
+}
+
+[data-theme="dark"] .btn-outline {
+  border-color: #475569;
+  color: #E2E8F0;
+}
+
+[data-theme="dark"] .cat-pill,
+[data-theme="dark"] .quick-pay-btn,
+[data-theme="dark"] .tab-btn,
+[data-theme="dark"] .chart-period-btn {
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .cat-pill.active,
+[data-theme="dark"] .tab-btn.active,
+[data-theme="dark"] .chart-period-btn.active {
+  background-color: var(--color-brand-blue);
+  border-color: var(--color-brand-blue);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .kpi-icon-wrap {
+  background-color: #0F172A;
+  border: 1px solid #334155;
 }
 
 [data-theme="dark"] .form-control,
