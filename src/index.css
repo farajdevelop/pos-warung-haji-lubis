@@ -3445,6 +3445,58 @@ html, body {
   border: 1px solid #334155;
 }
 
+[data-theme="dark"] .cart-footer,
+[data-theme="dark"] .modal-actions,
+[data-theme="dark"] .modal-footer,
+[data-theme="dark"] .receipt-modal-actions,
+[data-theme="dark"] .scanner-status-banner,
+[data-theme="dark"] .scanner-quick-test-section,
+[data-theme="dark"] .quick-barcode-pill,
+[data-theme="dark"] .payment-input-wrap,
+[data-theme="dark"] .cart-customer-input,
+[data-theme="dark"] .wa-preview-box,
+[data-theme="dark"] .template-card,
+[data-theme="dark"] .role-login-card {
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+
+[data-theme="dark"] .confirm-modal,
+[data-theme="dark"] .receipt-modal,
+[data-theme="dark"] .wa-config-card,
+[data-theme="dark"] .wa-simulator-card,
+[data-theme="dark"] .wa-log-card,
+[data-theme="dark"] .filter-panel {
+  background-color: #1E293B;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+
+[data-theme="dark"] .badge-neutral,
+[data-theme="dark"] .category-badge,
+[data-theme="dark"] .product-category-pill,
+[data-theme="dark"] .wa-type-badge.type-gray,
+[data-theme="dark"] .pos-product-code,
+[data-theme="dark"] .footer-demo-pill,
+[data-theme="dark"] .qty-btn {
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #CBD5E1;
+}
+
+[data-theme="dark"] .cart-summary-line,
+[data-theme="dark"] .cart-total-label,
+[data-theme="dark"] .payment-label,
+[data-theme="dark"] .currency-prefix {
+  color: #E2E8F0;
+}
+
+[data-theme="dark"] .payment-input {
+  color: #F8FAFC;
+  background: transparent;
+}
+
 [data-theme="dark"] .form-control,
 [data-theme="dark"] .form-input,
 [data-theme="dark"] .pos-search-input-box,
