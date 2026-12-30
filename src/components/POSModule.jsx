@@ -314,7 +314,7 @@ export default function POSModule() {
     }
 
     const itemsText = lastReceipt.items.map(i => `• ${i.qty}x ${i.name} (${formatIDR(i.subtotal)})`).join('\n');
-    const waContent = `*WARUNG KLONTONG HAJI LUBIS*\n🧾 *STRUK BELANJA DIGITAL*\nJl. Raya Penggilingan No. 42, Cakung\nTelp: ${DEMO_INFO.phoneDemo}\n----------------------------------------\nNo. Struk : ${lastReceipt.id}\nTanggal   : ${formatDateID(lastReceipt.time, true)}\nKasir     : ${lastReceipt.cashier}\nPelanggan : ${lastReceipt.customer}\n\nRincian Belanja:\n${itemsText}\n\n*TOTAL BELANJA : ${formatIDR(lastReceipt.total)}*\nBayar (Tunai) : ${formatIDR(lastReceipt.cash)}\n*Kembalian     : ${formatIDR(lastReceipt.change)}*\n----------------------------------------\nTerima kasih telah berbelanja di Warung Klontong Haji Lubis! Simpan struk digital ini sebagai bukti belanja Anda yang sah.`;
+    const waContent = `*WARUNG KLONTONG HAJI LUBIS*\n🧾 *STRUK BELANJA DIGITAL*\n${DEMO_INFO.address}\nTelp: ${DEMO_INFO.phoneDemo}\n----------------------------------------\nNo. Struk : ${lastReceipt.id}\nTanggal   : ${formatDateID(lastReceipt.time, true)}\nKasir     : ${lastReceipt.cashier}\nPelanggan : ${lastReceipt.customer}\n\nRincian Belanja:\n${itemsText}\n\n*TOTAL BELANJA : ${formatIDR(lastReceipt.total)}*\nBayar (Tunai) : ${formatIDR(lastReceipt.cash)}\n*Kembalian     : ${formatIDR(lastReceipt.change)}*\n----------------------------------------\nTerima kasih telah berbelanja di Warung Klontong Haji Lubis! Simpan struk digital ini sebagai bukti belanja Anda yang sah.`;
 
     sendSimulatedWaMessage({
       recipientName: lastReceipt.customer,

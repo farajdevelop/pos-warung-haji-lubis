@@ -6,7 +6,7 @@
 export const DEMO_INFO = {
   storeName: 'Warung Klontong Haji Lubis',
   storeTagline: 'Sistem POS & Manajemen Warung Modern',
-  address: 'Jl. Merdeka No. 45, Tebet, Jakarta Selatan',
+  address: 'Jl. Ciremei Ujung No.41, RT.01/RW.09, Bantarjati, Kec. Bogor Utara, Kota Bogor, Jawa Barat 16153',
   phoneDemo: '0812-9876-5432',
   version: '1.0.0',
   isDemo: false
@@ -481,7 +481,7 @@ export const INITIAL_WHATSAPP_LOGS = [
     recipientPhone: '0856-7890-1234',
     status: 'Terkirim',
     summary: 'Struk Belanja Digital TRX-20261016-003 (Rp 41.500)',
-    content: `*WARUNG KLONTONG HAJI LUBIS*\n🧾 *STRUK BELANJA DIGITAL*\nJl. Raya Penggilingan No. 42, Cakung\nTelp: 0812-9876-5432\n----------------------------------------\nNo: TRX-20261016-003\nTanggal: 16/10/2026 11:30 WIB\nPelanggan: Pak Ahmad\n\n• 1x Kecap Bango Manis 550ml (Rp 24.500)\n• 1x Sabun Cuci Piring Sunlight 750ml (Rp 17.000)\n\n*TOTAL: Rp 41.500*\nBayar: Rp 50.000\n*Kembalian: Rp 8.500*\n----------------------------------------\nTerima kasih telah berbelanja di Warung Haji Lubis! Simpan struk ini sebagai bukti transaksi sah.`
+    content: `*WARUNG KLONTONG HAJI LUBIS*\n🧾 *STRUK BELANJA DIGITAL*\nJl. Ciremei Ujung No.41, RT.01/RW.09, Bantarjati, Kec. Bogor Utara, Kota Bogor, Jawa Barat 16153\nTelp: 0812-9876-5432\n----------------------------------------\nNo: TRX-20261016-003\nTanggal: 16/10/2026 11:30 WIB\nPelanggan: Pak Ahmad\n\n• 1x Kecap Bango Manis 550ml (Rp 24.500)\n• 1x Sabun Cuci Piring Sunlight 750ml (Rp 17.000)\n\n*TOTAL: Rp 41.500*\nBayar: Rp 50.000\n*Kembalian: Rp 8.500*\n----------------------------------------\nTerima kasih telah berbelanja di Warung Haji Lubis! Simpan struk ini sebagai bukti transaksi sah.`
   },
   {
     id: 'WA-MSG-103',
